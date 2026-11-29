@@ -3,6 +3,8 @@ package com.jhw.potd.service;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.jhw.potd.controller.dto.request.LoginRequest;
+import com.jhw.potd.global.SessionConstant;
 import com.jhw.potd.global.dto.CustomException;
 import com.jhw.potd.global.encryption.EncryptPasswordEncoder;
 import com.jhw.potd.controller.dto.request.SignUpRequest;
@@ -82,7 +85,6 @@ public class UserServiceTest {
 	@Test
 	@DisplayName(value = "가입되어있지 않은 이메일로 로그인 실패")
 	void invalid_email_login_fail() {
-		// when(userRepository.existsByEmail("test")).thenReturn(Boolean.FALSE);
 		LoginRequest loginRequest = new LoginRequest("test@123.com", "pwd123");
 		assertThrows(CustomException.class, () -> {
 			userService.login(loginRequest);
@@ -92,9 +94,34 @@ public class UserServiceTest {
 	@Test
 	@DisplayName(value = "비밀번호가 일치하지 않아 로그인 실패")
 	void invalid_password_login_fail() {
-		LoginRequest loginRequest = new LoginRequest("test@123.com", encoder.encode("pwd"));
+		LoginRequest loginRequest = new LoginRequest("test@123.com", "pwd");
+		when(userRepository.existsByEmail(loginRequest.getEmail())).thenReturn(true);
+		when(encoder.encode(loginRequest.getPassword())).thenReturn("invalid-pwd123");
+		when(userRepository.findByEmailAndPassword(loginRequest.getEmail(), "invalid-pwd123")).thenReturn(
+			Optional.empty());
 		assertThrows(CustomException.class, () -> {
 			userService.login(loginRequest);
 		});
+	}
+
+	@Test
+	@DisplayName(value = "로그인 성공")
+	void login_success() {
+		LoginRequest loginRequest = new LoginRequest("test@123.com", "pwd123");
+		User user = User.builder()
+			.email("test@email.com")
+			.password(("encode-pwd123"))
+			.nickname("test")
+			.build();
+
+		when(userRepository.existsByEmail(loginRequest.getEmail())).thenReturn(true);
+		when(encoder.encode("pwd123")).thenReturn("encode-pwd123");
+		when(userRepository.findByEmailAndPassword(loginRequest.getEmail(), "encode-pwd123")).thenReturn(
+			Optional.of(user));
+
+		userService.login(loginRequest);
+		verify(userRepository, atLeastOnce()).findByEmailAndPassword(loginRequest.getEmail(),
+			"encode-pwd123");
+		verify(httpSession).setAttribute(eq(SessionConstant.USER_ID), any());
 	}
 }
