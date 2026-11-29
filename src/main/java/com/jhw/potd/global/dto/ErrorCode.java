@@ -11,6 +11,7 @@ public enum ErrorCode {
 
 	// 400 BAD_REQUEST: 잘못된 요청
 	INVALID_PASSWORD(HttpStatus.BAD_REQUEST, "비밀번호가 일치하지 않습니다."),
+	INVALID_EMAIL(HttpStatus.BAD_REQUEST, "가입되지 않은 이메일입니다."),
 	INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "입력값이 올바르지 않습니다."),
 	INVALID_IMAGE_FILE(HttpStatus.BAD_REQUEST, "유효하지 않은 이미지 파일입니다."),
 
@@ -26,10 +27,9 @@ public enum ErrorCode {
 	DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 가입된 이메일입니다."),
 	DUPLICATE_NICKNAME(HttpStatus.CONFLICT, "사용중인 닉네임입니다."),
 	// 401 UNAUTHORIZED : 권한 없음/ 인증 실패
-	SC_UNAUTHORIZED(HttpStatus.UNAUTHORIZED,"로그인 후 이용할 수 있습니다."),
+	SC_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인 후 이용할 수 있습니다."),
 	// 403 FORBIDDEN : 권한 부족
-	COMMENT_DELETE_FORBIDDEN(HttpStatus.FORBIDDEN, "댓글 삭제 권한이 없습니다.")
-	;
+	COMMENT_DELETE_FORBIDDEN(HttpStatus.FORBIDDEN, "댓글 삭제 권한이 없습니다.");
 	private final HttpStatus status;
 	private final String message;
 }

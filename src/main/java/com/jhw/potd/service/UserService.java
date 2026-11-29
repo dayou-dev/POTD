@@ -35,6 +35,12 @@ public class UserService {
 
 	@Transactional
 	public void signUp(SignUpRequest req) {
+		if (userRepository.existsByEmail(req.getEmail())) {
+			throw new CustomException(ErrorCode.DUPLICATE_EMAIL);
+		}
+		if (userRepository.existsByNickname(req.getNickname())) {
+			throw new CustomException(ErrorCode.DUPLICATE_NICKNAME);
+		}
 		User user = User.builder()
 			.email(req.getEmail())
 			.password(encoder.encode(req.getPassword()))
@@ -46,7 +52,7 @@ public class UserService {
 	@Transactional
 	public void login(LoginRequest req) {
 		if (!userRepository.existsByEmail(req.getEmail())) {
-			throw new CustomException(ErrorCode.USER_NOT_FOUND);
+			throw new CustomException(ErrorCode.INVALID_EMAIL);
 		}
 		User user = userRepository.findByEmailAndPassword(
 				req.getEmail(),

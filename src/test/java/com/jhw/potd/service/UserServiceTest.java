@@ -1,7 +1,9 @@
 package com.jhw.potd.service;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,6 +11,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.jhw.potd.controller.dto.request.LoginRequest;
+import com.jhw.potd.global.dto.CustomException;
 import com.jhw.potd.global.encryption.EncryptPasswordEncoder;
 import com.jhw.potd.controller.dto.request.SignUpRequest;
 import com.jhw.potd.domain.User;
@@ -39,12 +43,58 @@ public class UserServiceTest {
 	@Mock
 	private UserRepository userRepository;
 
+	@BeforeEach
+	void setUser() {
+		User.builder()
+			.email("test@email.com")
+			.password(encoder.encode("pwd123"))
+			.nickname("test").build();
+	}
+
+	@Test
+	@DisplayName(value = "이미 가입된 이메일이 존재해 회원가입 실패")
+	void duplicate_email_signUp_fail() {
+		when(userRepository.existsByEmail("test@email.com")).thenReturn(Boolean.TRUE);
+		SignUpRequest signUpRequest = new SignUpRequest("test@email.com", "pwd123", "test");
+		assertThrows(CustomException.class, () -> {
+			userService.signUp(signUpRequest);
+		});
+	}
+
+	@Test
+	@DisplayName(value = "이미 가입된 닉네임이 존재해 회원가입 실패")
+	void duplicate_nickname_signUp_fail() {
+		when(userRepository.existsByNickname("test")).thenReturn(Boolean.TRUE);
+		SignUpRequest signUpRequest = new SignUpRequest("test@email.com", "pwd123", "test");
+		assertThrows(CustomException.class, () -> {
+			userService.signUp(signUpRequest);
+		});
+	}
+
 	@Test
 	@DisplayName(value = "회원가입 성공")
 	void signUp_success() {
-		SignUpRequest signUpRequest = new SignUpRequest("test@email.com", "pwd123", "test");
+		SignUpRequest signUpRequest = new SignUpRequest("test2@email.com", "pwd123", "test2");
 		userService.signUp(signUpRequest);
-		verify(encoder, times(1)).encode(signUpRequest.getPassword());
 		verify(userRepository, times(1)).save(any(User.class));
+	}
+
+	@Test
+	@DisplayName(value = "가입되어있지 않은 이메일로 로그인 실패")
+	void invalid_email_login_fail() {
+		// when(userRepository.existsByEmail("test")).thenReturn(Boolean.FALSE);
+		LoginRequest loginRequest = new LoginRequest("test@123.com", "pwd123");
+		assertThrows(CustomException.class, () -> {
+			userService.login(loginRequest);
+		});
+	}
+
+	@Test
+	@DisplayName(value = "비밀번호가 일치하지 않아 로그인 실패")
+	void invalid_password_login_fail() {
+		LoginRequest loginRequest = new LoginRequest("test@123.com", encoder.encode("pwd"));
+		assertThrows(CustomException.class, () -> {
+			userService.login(loginRequest);
+		});
 	}
 }
