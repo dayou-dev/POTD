@@ -5,7 +5,6 @@ import static org.mockito.Mockito.*;
 
 import java.util.Optional;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,11 +13,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.jhw.potd.controller.dto.request.LoginRequest;
+import com.jhw.potd.controller.dto.request.SignUpRequest;
+import com.jhw.potd.domain.User;
 import com.jhw.potd.global.SessionConstant;
 import com.jhw.potd.global.dto.CustomException;
 import com.jhw.potd.global.encryption.EncryptPasswordEncoder;
-import com.jhw.potd.controller.dto.request.SignUpRequest;
-import com.jhw.potd.domain.User;
 import com.jhw.potd.repository.UserRepository;
 
 import jakarta.servlet.http.HttpSession;
@@ -45,14 +44,6 @@ public class UserServiceTest {
 	EncryptPasswordEncoder encoder;
 	@Mock
 	private UserRepository userRepository;
-
-	@BeforeEach
-	void setUser() {
-		User.builder()
-			.email("test@email.com")
-			.password(encoder.encode("pwd123"))
-			.nickname("test").build();
-	}
 
 	@Test
 	@DisplayName(value = "이미 가입된 이메일이 존재해 회원가입 실패")

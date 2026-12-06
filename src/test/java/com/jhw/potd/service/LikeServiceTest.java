@@ -13,12 +13,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import com.jhw.potd.domain.Feed;
 import com.jhw.potd.domain.Like;
 import com.jhw.potd.domain.User;
-import com.jhw.potd.domain.UserRole;
+import com.jhw.potd.fixture.TestFixture;
 import com.jhw.potd.global.dto.CustomException;
 import com.jhw.potd.repository.FeedRepository;
 import com.jhw.potd.repository.LikeRepository;
@@ -41,11 +40,9 @@ public class LikeServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		user = new User(1L, "user@email.com", "pwd", "user", UserRole.USER);
-
-		User feedOwner = new User(2L, "owner@email.com", "pwd", "owner", UserRole.USER);
-		feed = Feed.builder().user(feedOwner).imgUrl("img").content("content").build();
-		ReflectionTestUtils.setField(feed, "id", 10L);
+		user = TestFixture.user(1L, "user");
+		User feedOwner = TestFixture.user(2L, "owner");
+		feed = TestFixture.feed(10L, feedOwner);
 	}
 
 	@Test

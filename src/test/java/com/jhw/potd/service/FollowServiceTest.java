@@ -16,7 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.jhw.potd.domain.Follow;
 import com.jhw.potd.domain.User;
-import com.jhw.potd.domain.UserRole;
+import com.jhw.potd.fixture.TestFixture;
 import com.jhw.potd.global.dto.CustomException;
 import com.jhw.potd.repository.FollowRepository;
 import com.jhw.potd.repository.UserRepository;
@@ -36,8 +36,8 @@ public class FollowServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		me = new User(1L, "me@email.com", "pwd", "me", UserRole.USER);
-		target = new User(2L, "target@email.com", "pwd", "target", UserRole.USER);
+		me = TestFixture.user(1L, "me");
+		target = TestFixture.user(2L, "target");
 	}
 
 	// === Follow ===

@@ -19,14 +19,13 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.jhw.potd.controller.dto.request.ContentRequest;
 import com.jhw.potd.controller.dto.response.FeedResponse;
 import com.jhw.potd.domain.Feed;
 import com.jhw.potd.domain.User;
-import com.jhw.potd.domain.UserRole;
+import com.jhw.potd.fixture.TestFixture;
 import com.jhw.potd.global.S3ClientService;
 import com.jhw.potd.global.dto.CustomException;
 import com.jhw.potd.repository.FeedRepository;
@@ -50,14 +49,9 @@ public class FeedServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		owner = new User(1L, "owner@email.com", "encoded-pwd", "owner", UserRole.USER);
-		otherUser = new User(2L, "other@email.com", "encoded-pwd", "other", UserRole.USER);
-		feed = Feed.builder()
-			.user(owner)
-			.imgUrl("https://example.com/img.jpg")
-			.content("content")
-			.build();
-		ReflectionTestUtils.setField(feed, "id", 10L);
+		owner = TestFixture.user(1L, "owner", "encoded-pwd");
+		otherUser = TestFixture.user(2L, "other", "encoded-pwd");
+		feed = TestFixture.feed(10L, owner);
 	}
 
 	// === Create ===

@@ -18,14 +18,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import com.jhw.potd.controller.dto.request.ContentRequest;
 import com.jhw.potd.controller.dto.response.CommentResponse;
 import com.jhw.potd.domain.Comment;
 import com.jhw.potd.domain.Feed;
 import com.jhw.potd.domain.User;
-import com.jhw.potd.domain.UserRole;
+import com.jhw.potd.fixture.TestFixture;
 import com.jhw.potd.global.dto.CustomException;
 import com.jhw.potd.repository.CommentRepository;
 import com.jhw.potd.repository.FeedRepository;
@@ -51,15 +50,12 @@ public class CommentServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		feedOwner = new User(1L, "owner@email.com", "pwd", "owner", UserRole.USER);
-		commenter = new User(2L, "commenter@email.com", "pwd", "commenter", UserRole.USER);
-		stranger = new User(3L, "stranger@email.com", "pwd", "stranger", UserRole.USER);
+		feedOwner = TestFixture.user(1L, "owner");
+		commenter = TestFixture.user(2L, "commenter");
+		stranger = TestFixture.user(3L, "stranger");
 
-		feed = Feed.builder().user(feedOwner).imgUrl("img").content("feed-content").build();
-		ReflectionTestUtils.setField(feed, "id", 10L);
-
-		comment = Comment.builder().user(commenter).feed(feed).content("hi").build();
-		ReflectionTestUtils.setField(comment, "id", 100L);
+		feed = TestFixture.feed(10L, feedOwner, "feed-content", TestFixture.DEFAULT_IMG_URL);
+		comment = TestFixture.comment(100L, commenter, feed, "hi");
 	}
 
 	// === Create ===
