@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.jhw.potd.controller.dto.request.LoginRequest;
@@ -42,14 +43,18 @@ public class UserApiController {
 		userService.logout(userId);
 	}
 
-	@GetMapping
-	public ResponseEntity<ApiResponse<UserProfileResponse>> getMyProfile(Long userId) {
-		return ResponseEntity.ok(ApiResponse.success(userService.getMyProfile(userId)));
+	@GetMapping("/my")
+	public ResponseEntity<ApiResponse<UserProfileResponse>> getMyProfile(@LoginUser Long userId,
+		@RequestParam(defaultValue = "0") int page,
+		@RequestParam(defaultValue = "20") int size) {
+		return ResponseEntity.ok(ApiResponse.success(userService.getMyProfile(userId, page, size)));
 	}
 
-	@GetMapping("/{targetId}")
-	public ResponseEntity<ApiResponse<UserProfileResponse>> getUserProfile(@PathVariable Long targetId) {
-		return ResponseEntity.ok(ApiResponse.success(userService.getProfile(targetId)));
+	@GetMapping("/profile")
+	public ResponseEntity<ApiResponse<UserProfileResponse>> getUserProfile(@RequestParam Long targetId,
+		@RequestParam(defaultValue = "0") int page,
+		@RequestParam(defaultValue = "20") int size) {
+		return ResponseEntity.ok(ApiResponse.success(userService.getProfile(targetId, page, size)));
 	}
 
 	@PostMapping("/{targetId}/follow")

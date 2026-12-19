@@ -2,6 +2,8 @@ package com.jhw.potd.controller.dto.response;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+
 import com.jhw.potd.domain.Feed;
 
 import lombok.AllArgsConstructor;
@@ -14,5 +16,5 @@ import lombok.NoArgsConstructor;
 public class UserProfileResponse {
 	private Long userId;
 	private String nickname;
-	private List<FeedResponse> feeds;
+	private Page<FeedResponse> feeds;
 }

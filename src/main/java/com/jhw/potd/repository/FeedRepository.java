@@ -10,10 +10,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.jhw.potd.domain.Feed;
 import com.jhw.potd.domain.User;
 
-import jakarta.persistence.Entity;
 
 public interface FeedRepository extends JpaRepository<Feed, Long> {
-	List<Feed> findAllByUser(User user);
+	Page<Feed> findAllByUser(User user,Pageable pageable);
 	@EntityGraph(attributePaths = {"user"})
 	Page<Feed> findAllByOrderByCreatedAtDesc(Pageable pageable);
 }

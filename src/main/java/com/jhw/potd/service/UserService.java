@@ -4,6 +4,9 @@ import static com.jhw.potd.global.SessionConstant.*;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -68,19 +71,20 @@ public class UserService {
 		}
 	}
 
-	public UserProfileResponse getMyProfile(Long userId) {
+	public UserProfileResponse getMyProfile(Long userId, int page, int size) {
 		User user = userRepository.findById(userId).orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
-		List<Feed> feeds = feedRepository.findAllByUser(user);
+		Pageable pageable = PageRequest.of(page, size);
+		Page<Feed> feeds = feedRepository.findAllByUser(user, pageable);
 		return new UserProfileResponse(user.getId(), user.getNickname(),
-			feeds.stream().map(feed -> new FeedResponse()).toList());
+			feeds.map(FeedResponse::new));
 	}
 
-	public UserProfileResponse getProfile(Long targetId) {
+	public UserProfileResponse getProfile(Long targetId, int page, int size) {
 		User user = userRepository.findById(targetId).orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
-
-		List<Feed> feeds = feedRepository.findAllByUser(user);
+		Pageable pageable = PageRequest.of(page, size);
+		Page<Feed> feeds = feedRepository.findAllByUser(user, pageable);
 		return new UserProfileResponse(user.getId(), user.getNickname(),
-			feeds.stream().map(feed -> new FeedResponse()).toList());
+			feeds.map(FeedResponse::new));
 	}
 
 	public Object getLoginUser() {
