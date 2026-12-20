@@ -19,17 +19,21 @@ public class FeedResponse {
 	private String content;
 	private long likeCount;
 	private long commentCount;
+	private boolean isLike;
+	private boolean authorFollowing;
 	private LocalDateTime createdAt;
 	private LocalDateTime updatedAt;
 
-	public FeedResponse(Feed feed) {
+	public FeedResponse(Feed feed, boolean isLike, boolean authorFollowing) {
 		this.userId = feed.getUser().getId();
 		this.nickname = feed.getUser().getNickname();
 		this.feedId = feed.getId();
 		this.imgUrl = feed.getImgUrl();
 		this.content = feed.getContent();
-		this.commentCount = feed.getComments().size();
 		this.likeCount = feed.getLikes().size();
+		this.commentCount = feed.getComments().size();
+		this.isLike = isLike;
+		this.authorFollowing = authorFollowing;
 		this.createdAt = feed.getCreatedAt();
 		this.updatedAt = feed.getUpdatedAt();
 	}

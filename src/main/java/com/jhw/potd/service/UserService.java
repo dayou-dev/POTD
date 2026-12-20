@@ -76,7 +76,7 @@ public class UserService {
 		Pageable pageable = PageRequest.of(page, size);
 		Page<Feed> feeds = feedRepository.findAllByUser(user, pageable);
 		return new UserProfileResponse(user.getId(), user.getNickname(),
-			feeds.map(FeedResponse::new));
+			feeds.map(feed -> new FeedResponse(feed, false, false)));
 	}
 
 	public UserProfileResponse getProfile(Long targetId, int page, int size) {
@@ -84,7 +84,7 @@ public class UserService {
 		Pageable pageable = PageRequest.of(page, size);
 		Page<Feed> feeds = feedRepository.findAllByUser(user, pageable);
 		return new UserProfileResponse(user.getId(), user.getNickname(),
-			feeds.map(FeedResponse::new));
+			feeds.map(feed -> new FeedResponse(feed, false, false)));
 	}
 
 	public Object getLoginUser() {

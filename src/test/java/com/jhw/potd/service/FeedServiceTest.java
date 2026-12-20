@@ -29,6 +29,8 @@ import com.jhw.potd.fixture.TestFixture;
 import com.jhw.potd.global.S3ClientService;
 import com.jhw.potd.global.dto.CustomException;
 import com.jhw.potd.repository.FeedRepository;
+import com.jhw.potd.repository.FollowRepository;
+import com.jhw.potd.repository.LikeRepository;
 import com.jhw.potd.repository.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -42,6 +44,10 @@ public class FeedServiceTest {
 	S3ClientService s3ClientService;
 	@Mock
 	UserRepository userRepository;
+	@Mock
+	LikeRepository likeRepository;
+	@Mock
+	FollowRepository followRepository;
 
 	private User owner;
 	private User otherUser;
@@ -87,16 +93,20 @@ public class FeedServiceTest {
 	// === Read ===
 
 	@Test
-	@DisplayName("단건 피드 조회 성공")
+	@DisplayName("비로그인 상태 단건 피드 조회 성공")
 	void getFeed_success() {
 		when(feedRepository.findById(feed.getId())).thenReturn(Optional.of(feed));
 
-		FeedResponse response = feedService.getFeed(feed.getId());
+		FeedResponse response = feedService.getFeed(null, feed.getId());
 
 		assertEquals(feed.getId(), response.getFeedId());
 		assertEquals(owner.getId(), response.getUserId());
 		assertEquals(owner.getNickname(), response.getNickname());
 		assertEquals("content", response.getContent());
+		assertFalse(response.isLike());
+		assertFalse(response.isAuthorFollowing());
+		verify(likeRepository, never()).existsByUserAndFeed(any(), any());
+		verify(followRepository, never()).existsByFollowerAndFollowing(any(), any());
 	}
 
 	@Test
@@ -104,18 +114,18 @@ public class FeedServiceTest {
 	void getFeed_notFound_fail() {
 		when(feedRepository.findById(999L)).thenReturn(Optional.empty());
 
-		assertThrows(CustomException.class, () -> feedService.getFeed(999L));
+		assertThrows(CustomException.class, () -> feedService.getFeed(null, 999L));
 	}
 
 	@Test
-	@DisplayName("피드 목록 페이징 조회 성공")
+	@DisplayName("비로그인 상태 피드 목록 페이징 조회 성공")
 	void getFeeds_success() {
 		Pageable pageable = PageRequest.of(0, 10);
 		Page<Feed> page = new PageImpl<>(List.of(feed), pageable, 1);
 		when(feedRepository.findAllByOrderByCreatedAtDesc(any(Pageable.class)))
 			.thenReturn(page);
 
-		Page<FeedResponse> result = feedService.getFeeds(0, 10);
+		Page<FeedResponse> result = feedService.getFeeds(null, 0, 10);
 
 		assertEquals(1, result.getTotalElements());
 		assertEquals(feed.getId(), result.getContent().getFirst().getFeedId());

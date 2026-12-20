@@ -40,14 +40,15 @@ public class FeedApiController {
 	}
 
 	@GetMapping("/{feedId}")
-	public ResponseEntity<ApiResponse<FeedResponse>> getFeed(@PathVariable Long feedId) {
-		return ResponseEntity.ok(ApiResponse.success(feedService.getFeed(feedId)));
+	public ResponseEntity<ApiResponse<FeedResponse>> getFeed(@LoginUser Long userId, @PathVariable Long feedId) {
+		return ResponseEntity.ok(ApiResponse.success(feedService.getFeed(userId, feedId)));
 	}
 
 	@GetMapping("/list")
-	public ResponseEntity<ApiResponse<Page<FeedResponse>>> getFeeds(@RequestParam(defaultValue = "0") int page,
+	public ResponseEntity<ApiResponse<Page<FeedResponse>>> getFeeds(@LoginUser Long userId,
+		@RequestParam(defaultValue = "0") int page,
 		@RequestParam(defaultValue = "20") int size) {
-		return ResponseEntity.ok(ApiResponse.success(feedService.getFeeds(page, size)));
+		return ResponseEntity.ok(ApiResponse.success(feedService.getFeeds(userId, page, size)));
 	}
 
 	@DeleteMapping("/{feedId}")
