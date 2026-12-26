@@ -1,6 +1,9 @@
 package com.jhw.potd.controller;
 
+import java.time.LocalDateTime;
+
 import org.springframework.data.domain.Page;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.jhw.potd.controller.dto.request.ContentRequest;
 import com.jhw.potd.controller.dto.response.CommentResponse;
+import com.jhw.potd.controller.dto.response.FeedCursorResponse;
 import com.jhw.potd.controller.dto.response.FeedResponse;
 import com.jhw.potd.global.LoginUser;
 import com.jhw.potd.global.dto.ApiResponse;
@@ -49,6 +53,13 @@ public class FeedApiController {
 		@RequestParam(defaultValue = "0") int page,
 		@RequestParam(defaultValue = "20") int size) {
 		return ResponseEntity.ok(ApiResponse.success(feedService.getFeeds(userId, page, size)));
+	}
+
+	@GetMapping("/list/cursor")
+	public ResponseEntity<ApiResponse<FeedCursorResponse>> cursorGetFeeds(@LoginUser Long userId,
+		@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime cursor,
+		@RequestParam(defaultValue = "20") int size) {
+		return ResponseEntity.ok(ApiResponse.success(feedService.cursorGetFeeds(userId, cursor, size)));
 	}
 
 	@DeleteMapping("/{feedId}")

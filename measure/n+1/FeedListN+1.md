@@ -55,7 +55,7 @@ LAZY 컬렉션의 `.size()` 는 **count 쿼리가 아니라 전체 행 로드**.
 
 ## V1 (인덱스 적용 후) 와의 비교
 
-V1 after-index 측정 (`measure/index/latency-comparison.md`) 은 **FeedResponse 가 확장되기 전** 상태라 N+1 이 없다. 두 측정의 차이는 **N+1 오버헤드** 로 해석 가능.
+V1 after-index 측정 (`measure/index/FeedListIndexTest.md`) 은 **FeedResponse 가 확장되기 전** 상태라 N+1 이 없다. 두 측정의 차이는 **N+1 오버헤드** 로 해석 가능.
 
 | 지표 | V1 after-index (N+1 없음) | 현재 (N+1 포함) 평균 | 현재 중앙값 | N+1 오버헤드 (중앙값 기준) |
 |------|---------------------------|---------------------|-----------|---------------------------|
@@ -100,7 +100,7 @@ Phase 2 리포트에서 after 측정 시 (2) / (3) 중 선택한 방식으로 �
 
 ## 참고
 
-- `measure/index/latency-comparison.md` — V1 인덱스 적용 전후 비교 (현재 측정의 베이스라인)
+- `measure/index/FeedListIndexTest.md` — V1 인덱스 적용 전후 비교 (현재 측정의 베이스라인)
 - `src/main/java/com/jhw/potd/controller/dto/response/FeedResponse.java` — 측정 대상 응답 DTO
 - `src/main/java/com/jhw/potd/service/FeedService.java` — 피드 조회 서비스
 - `measure/n+1/trial-1.txt`, `trial-2.txt`, `trial-3.txt` — hey 원본 출력

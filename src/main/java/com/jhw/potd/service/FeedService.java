@@ -1,5 +1,8 @@
 package com.jhw.potd.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -8,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.jhw.potd.controller.dto.request.ContentRequest;
+import com.jhw.potd.controller.dto.response.FeedCursorResponse;
 import com.jhw.potd.controller.dto.response.FeedResponse;
 import com.jhw.potd.domain.Feed;
 import com.jhw.potd.domain.User;
@@ -51,6 +55,18 @@ public class FeedService {
 		Page<Feed> feeds = feedRepository.findAllByOrderByCreatedAtDesc(pageable);
 		User loginUser = resolveLoginUser(loginUserId);
 		return feeds.map(feed -> toResponse(feed, loginUser));
+	}
+
+	public FeedCursorResponse cursorGetFeeds(Long loginUserId, LocalDateTime cursor, int size) {
+		Pageable limit = PageRequest.of(0, size);
+		List<Feed> feeds = cursor == null
+			? feedRepository.findFirstPageOrderByCreatedAtDesc(limit)
+			: feedRepository.findByCreatedAtLessThanOrderByCreatedAtDesc(cursor, limit);
+		User loginUser = resolveLoginUser(loginUserId);
+		List<FeedResponse> items = feeds.stream().map(feed -> toResponse(feed, loginUser)).toList();
+		LocalDateTime nextCursor = feeds.isEmpty() ? null : feeds.get(feeds.size() - 1).getCreatedAt();
+		boolean hasNext = feeds.size() == size;
+		return new FeedCursorResponse(items, nextCursor, hasNext);
 	}
 
 	@Transactional
